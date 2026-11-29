@@ -13,6 +13,7 @@
 module Specimen.Render
   ( renderDocument
   , renderDocumentHtml
+  , renderFragment
   , DocOpts
   , NoteCard
   , Notes
@@ -84,6 +85,14 @@ renderDocument { moduleSlug, source, blocks, notes, foreignSidecar } =
           (Array.filter (not <<< isHeader) blocks))
     , renderFoot source
     ]
+
+-- | Typeset a fragment: a few declarations with no module around them, for
+-- | a page that shows one binding rather than a whole module. The same
+-- | rows and decorations as `renderDocument`, without the header and foot.
+renderFragment :: forall w i. Array Block -> HH.HTML w i
+renderFragment blocks =
+  HH.div [ clsx [ "specimen-stack", "specimen-fragment" ] ]
+    (Array.concatMap (renderBlock "" Map.empty Nothing) (Array.filter (not <<< isHeader) blocks))
 
 -- | Serialise the document to HTML text, for the static-site generator
 -- | and any other consumer that wants a page rather than a component.
