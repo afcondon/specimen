@@ -30,122 +30,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-main#specimen,
-main#book {
+main#specimen {
   max-width: var(--measure);
   margin: 4rem auto;
   padding: 0 2rem;
-}
-
-/* Book chrome (the title block above the concatenated articles). */
-.book-head {
-  margin: 0 0 4rem;
-}
-.book-kicker {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--margin);
-  margin-bottom: 0.6rem;
-}
-.book-title {
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 4rem;
-  font-weight: 700;
-  line-height: 1.0;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.8rem;
-  color: var(--ink);
-}
-.book-deck {
-  font-size: 1.05rem;
-  font-weight: 300;
-  color: var(--soft-ink);
-  max-width: 38rem;
-  margin: 0;
-}
-
-/* Book body: a series of .book-module wrappers, each carrying its own
- * --accent CSS variable so the marginalia dot and CLASS/INSTANCE labels
- * shift hue per module. The variable cascades into the .marginalia
- * ::before circle and the .label color rules without further changes.
- *
- * No border between modules — the preceding module's foot already has a
- * dark rule above it, and an extra light rule above the next title only
- * adds visual noise. The foot's right-aligned text + the next module's
- * massive monospace heading carry the boundary on contrast alone.       */
-.book-module {
-  margin: 6rem 0;
-}
-.book-module:first-child {
-  margin-top: 0;
-}
-
-/* ---------------------------------------------------------- Beeswarm
- *
- * Vertical column of bubbles in the left margin, fixed-position so it
- * persists across scroll. One bubble per module, in topological order
- * (top of column = first in topo = leaf-most). Initial state: all
- * bubbles are coloured per the same hue gradient as the articles
- * below — the eye learns the bubble↔section mapping. Once the reader
- * has scrolled past the title block (.scrolled is added by the inline
- * JS), the non-active bubbles desaturate to a soft gray; only the
- * currently-most-visible module's bubble stays in colour and grows
- * slightly. The beeswarm becomes a "you are here" indicator without
- * adding chrome.
- *
- * Hidden on narrow viewports (<1100px) where there's no left margin
- * to spare without overlapping the content.                            */
-.beeswarm {
-  position: fixed;
-  top: 3rem;
-  bottom: 3rem;
-  /* Sit just left of the centred content column.
-   * 36rem = half of --measure (72rem); 12rem = sidebar width + breathing
-   * room. On viewports too narrow to leave that gap, the @media rule
-   * below hides the sidebar entirely. */
-  left: max(0.75rem, calc(50vw - 36rem - 12rem));
-  width: 11rem;
-  z-index: 5;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  pointer-events: none;
-}
-.beeswarm-svg {
-  width: 100%;
-  height: 100%;
-  max-height: 86vh;
-  display: block;
-  overflow: visible;
-  pointer-events: auto;
-}
-
-.beeswarm circle.bubble {
-  fill: var(--bubble-color);
-  transition:
-    fill 0.35s ease,
-    opacity 0.35s ease,
-    r 0.25s ease;
-  cursor: pointer;
-}
-.beeswarm circle.bubble:hover {
-  filter: brightness(1.12);
-}
-
-/* Scrolled state: mute all bubbles except the active one. */
-.beeswarm.scrolled circle.bubble {
-  fill: #c8c5bc;
-  opacity: 0.55;
-}
-.beeswarm.scrolled circle.bubble.active {
-  fill: var(--bubble-color);
-  opacity: 1.0;
-  r: 7;
-}
-
-@media (max-width: 1320px) {
-  .beeswarm { display: none; }
 }
 
 .specimen-doc { display: block; }
@@ -400,49 +288,6 @@ main#book {
 }
 .fixity-line .kw { color: var(--margin); }
 .role-list { color: var(--soft-ink); }
-
-/* ---- Data / newtype declarations — constructor stack. Each .ctor-line
- * is a nested subgrid row spanning name/notes, so the `=` and `|`
- * separators sit in the shared [colon] track and align with every `::`
- * in the document. The lever-frame look. (Ported from specimen's
- * stylesheet — the two sheets had drifted.)                            */
-
-.row.kind-data > .ctor-line,
-.row.kind-type > .ctor-line {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: name / notes;
-  align-items: baseline;
-}
-
-.ctor-line > .ctor-sep,
-.ctor-line > .ctor-body {
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.ctor-line > .ctor-sep {
-  grid-column: colon;
-  color: var(--margin);
-}
-
-.ctor-line > .ctor-body {
-  grid-column: type;
-  color: var(--ink);
-}
-
-.ctor-body .ctor-name { font-weight: 500; }
-.ctor-body .ctor-args { color: var(--soft-ink); }
-
-.ctor-body .ctor-comment {
-  color: var(--margin);
-  font-style: italic;
-  font-size: 0.8rem;
-  margin-left: 2ch;
-}
-
-.row.kind-data > .label { color: var(--accent); }
 
 /* Section headings — the author's own comment dividers, typeset as a
  * real rule + small-caps title spanning the text column. */
@@ -911,3 +756,46 @@ main#book {
   white-space: pre;
   color: var(--soft-ink);
 }
+
+/* ---- Data / newtype declarations — constructor stack. Each .ctor-line
+ * is a nested subgrid row spanning name/notes, so the `=` and `|`
+ * separators sit in the shared [colon] track and align with every `::`
+ * in the document. The lever-frame look.                               */
+
+.row.kind-data > .ctor-line,
+.row.kind-type > .ctor-line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: name / notes;
+  align-items: baseline;
+}
+
+.ctor-line > .ctor-sep,
+.ctor-line > .ctor-body {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.ctor-line > .ctor-sep {
+  grid-column: colon;
+  color: var(--margin);
+}
+
+.ctor-line > .ctor-body {
+  grid-column: type;
+  color: var(--ink);
+}
+
+.ctor-body .ctor-name { font-weight: 500; }
+.ctor-body .ctor-args { color: var(--soft-ink); }
+
+.ctor-body .ctor-comment {
+  color: var(--margin);
+  font-style: italic;
+  font-size: 0.8rem;
+  margin-left: 2ch;
+}
+
+.row.kind-data > .label { color: var(--accent); }
+.row.kind-type > .label { }

@@ -13,18 +13,88 @@ Marginalia: project 179 (`delta-yankee-tango-november`).
 
 ## Status
 
-Specimen is a **library** consumed by typeset-book sites such as
-[The Prelude](https://github.com/afcondon/the-prelude). It is not yet
-published to the PureScript registry — the API surface is still
-shifting (most recently, the addition of swappable commentary tracks).
-Consume it via a `path:` extra-package entry in your `spago.yaml`
-until it stabilises.
+Specimen is a **library**, published to the PureScript registry as
+`specimen`, and taken as a dependency by the projects listed under
+*In use*. Its API is young and still moving (most recently, the
+addition of swappable commentary tracks), so expect breaking changes
+between minor versions.
+
+## Using it in your project
+
+Install it from the registry:
+
+```bash
+spago install specimen
+```
+
+or name it in your `spago.yaml`:
+
+```yaml
+package:
+  dependencies:
+    - specimen
+```
+
+The package is the pipeline described below, as pure functions. The
+smallest use typesets a fragment of PureScript inside your own Halogen
+page:
+
+```purescript
+import Halogen.HTML as HH
+import Specimen.Block (extractBlocks)
+import Specimen.Preprocess (glyphify)
+import Specimen.Render (renderFragment)
+import Specimen.Style (styleElement)
+
+typeset :: forall w i. String -> HH.HTML w i
+typeset code = renderFragment (extractBlocks (glyphify code))
+
+page :: forall w i. String -> HH.HTML w i
+page code = HH.div_ [ styleElement, typeset code ]
+```
+
+For a whole module, `Specimen.Render.renderDocument` takes a `DocOpts`
+record (the source, its blocks, and any commentary notes) and returns
+the same kind of Halogen HTML; `renderDocumentHtml` returns it as a
+string, for static pages.
+
+The package carries the look as well as the markup. `Specimen.Style`
+holds the stylesheet, in two forms. In a Halogen page rendered in the
+browser, put `styleElement`, a `<style>` element, anywhere in what you
+render, as `page` does above. For a static page, take
+`Specimen.Style.stylesheet`, the stylesheet's text, and write it to a
+file beside your bundle or inline it in the page you assemble. Do not
+pass `styleElement` through `renderDocumentHtml` or any other string
+renderer: they escape text, and the `>` of every child selector
+becomes `&gt;`.
+
+The same text also ships as a plain file, `public/style.css`, inside
+the package, so a build step can copy it; spago unpacks it at
+`.spago/p/specimen-<version>/public/style.css`. Either way the
+stylesheet names Inter and JetBrains Mono and does not load them.
+Loading them is yours to do (`public/index.html` takes them from Google
+Fonts); without them it falls back to system faces.
+
+## In use
+
+- [The Morphism Zoo](https://github.com/afcondon/morphism-zoo), live at
+  [zoo.hylograph.net](https://zoo.hylograph.net): recursion schemes as
+  matryoshka ships them, where each creature's algebra and the anatomy
+  room's equations are set by `renderFragment` inside a larger Halogen
+  app.
+- [The Prelude](https://github.com/afcondon/the-prelude): every module
+  of `purescript-prelude` typeset as one book through
+  `renderDocumentHtml`, ordered by a topological sort of its import
+  graph. Its own README now points to the shelf below as the maintained
+  showcase.
 
 ## Try it on your own code
 
-Specimen ships as a repository, not a package. Clone it and run it —
-there is nothing to build first, because `cli/specimen-site.js` is a
-committed, self-contained Node bundle with no dependencies:
+The book generator, the `specimen` command, is a program rather than
+part of the registry package, and it lives in this repository. Clone it
+and run it. There is nothing to build first, because
+`cli/specimen-site.js` is a committed, self-contained Node bundle with
+no dependencies:
 
 ```bash
 git clone https://github.com/afcondon/specimen.git
@@ -164,6 +234,7 @@ spago build
 spago test                       # golden tests over the pure pipeline
 SPECIMEN_ACCEPT=1 spago test     # re-record goldens after an intended change
 
+npm run style                    # regenerate Specimen.Style after editing public/style.css
 spago bundle -p specimen-site    # rebuilds cli/specimen-site.js
 spago bundle                     # public/bundle.js, for the live viewer
 npm run serve                    # the viewer on :3007
@@ -171,6 +242,16 @@ npm run serve                    # the viewer on :3007
 
 The viewer takes a `?module=` query parameter naming any module under
 `public/examples/`, e.g. `localhost:3007/?module=Data.Variant`.
+
+`public/style.css` is the one stylesheet to edit. `npm run style`
+(`node tools/generate-style.mjs`) generates two things from it, both
+committed and neither edited by hand: the module `Specimen.Style`, and
+`cli/assets/style.css`, the book generator's copy. The book's own rules
+(its title block, the module wrappers) live in `cli/assets/book.css`.
+`npm run build` regenerates before it builds; `npm test` runs
+`node tools/generate-style.mjs --check` first, which fails if either
+generated file is out of step, and the test suite checks that
+`Specimen.Style.stylesheet` equals the file.
 
 `cli/specimen-site.js` is committed deliberately: it is what makes the
 clone-and-run path work for people who don't have the PureScript
@@ -242,5 +323,10 @@ Specimen-specific idea.
 - Commentary panels are emitted with the `data-panel` wiring but nothing
   toggles them yet; `renderDocument` is deliberately action-free
   (`forall w i`), so opening them needs an action type threaded through.
-- The book stylesheet exists in more than one copy
-  (`public/style.css`, `cli/assets/style.css`) and they have drifted.
+- The published books under `docs/` carry the book generator's old
+  `style.css`, which held the book's own rules as well as the
+  library's. Those rules now live in `book.css`, so a book has to be
+  regenerated whole, not have its stylesheet swapped. The rules for
+  `.beeswarm`, carried over from The Prelude, match nothing the
+  generator emits any more (`book.js` draws the rail into `#stage`);
+  they were moved into `book.css` unchanged rather than dropped.

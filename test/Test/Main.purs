@@ -18,6 +18,11 @@
 -- | ```
 -- | SPECIMEN_ACCEPT=1 spago test
 -- | ```
+-- |
+-- | A second check holds `Specimen.Style.stylesheet`, which is generated
+-- | from `public/style.css` by `tools/generate-style.mjs`, to the file's
+-- | text: it fails when the stylesheet was edited and the module was not
+-- | regenerated.
 module Test.Main (main) where
 
 import Prelude
@@ -42,12 +47,16 @@ import Test.Spec.Runner.Node (runSpecAndExitProcess)
 import Specimen.Block (extractBlocks)
 import Specimen.Preprocess (glyphify)
 import Specimen.Render (renderDocumentHtml)
+import Specimen.Style (stylesheet)
 
 examplesDir :: String
 examplesDir = "public/examples"
 
 goldenDir :: String
 goldenDir = "test/golden"
+
+stylesheetPath :: String
+stylesheetPath = "public/style.css"
 
 main :: Effect Unit
 main = do
@@ -56,7 +65,7 @@ main = do
   runSpecAndExitProcess [ consoleReporter ] (spec accept modules)
 
 spec :: Boolean -> Array String -> Spec Unit
-spec accept modules =
+spec accept modules = do
   describe "renderDocumentHtml" $
     for_ modules \name ->
       it ("typesets " <> name <> " as recorded") do
@@ -67,6 +76,12 @@ spec accept modules =
           case firstDifference expected actual of
             Nothing -> pure unit
             Just d -> fail (report name d)
+  describe "Specimen.Style" $
+    it ("carries " <> stylesheetPath <> " exactly") do
+      expected <- liftEffect (readTextFile UTF8 stylesheetPath)
+      case firstDifference expected stylesheet of
+        Nothing -> pure unit
+        Just d -> fail (reportStyle d)
 
 exampleModules :: Effect (Array String)
 exampleModules =
@@ -129,11 +144,21 @@ report name { line, expected, actual } =
     , "  actual:   " <> clip actual
     , "  (re-accept with SPECIMEN_ACCEPT=1 spago test, then review the diff)"
     ]
-  where
-  clip = case _ of
-    Nothing -> "<end of file>"
-    Just s | String.length s > 160 -> String.take 160 s <> "…"
-    Just s -> s
+
+reportStyle :: Difference -> String
+reportStyle { line, expected, actual } =
+  String.joinWith "\n"
+    [ "Specimen.Style.stylesheet differs from " <> stylesheetPath <> " at line " <> show line
+    , "  file:   " <> clip expected
+    , "  module: " <> clip actual
+    , "  (regenerate with node tools/generate-style.mjs)"
+    ]
+
+clip :: Maybe String -> String
+clip = case _ of
+  Nothing -> "<end of file>"
+  Just s | String.length s > 160 -> String.take 160 s <> "…"
+  Just s -> s
 
 lines :: String -> Array String
 lines = String.split (Pattern "\n")

@@ -27,8 +27,9 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "spago build",
-    "test": "spago test",
+    "style": "node tools/generate-style.mjs",
+    "build": "node tools/generate-style.mjs && spago build",
+    "test": "node tools/generate-style.mjs --check && spago test",
     "bundle": "spago bundle -p specimen-site && spago bundle -p specimen-shelf-ui",
     "serve": "npx http-server public -p 3007 -c-1 --cors",
     "site": "node cli/specimen-site.js"
