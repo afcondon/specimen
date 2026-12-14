@@ -2,8 +2,9 @@ workspace:
   packageSet:
     registry: 77.13.1
   extraPackages:
-    hylograph-layout: "0.3.0"
+    hylograph-layout: "0.7.0"
     halogen-widgets: "0.2.0"
+    hylograph-graph: "0.3.2"
 
 package:
   name: specimen
